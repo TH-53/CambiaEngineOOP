@@ -1,0 +1,113 @@
+public class BoxCollider2D {
+
+  //private Transform transform = new Transform();
+  private boolean collisionEntered = false;
+  private GameObject relatedGameObject;
+  private GameObject self;
+
+  public boolean isTrigger;
+  public boolean active;
+
+  public float friction = 0.5;
+  public float bouncyness = 0;
+
+  public BoxCollider2D(GameObject relatedGameObject) {
+    this.relatedGameObject = relatedGameObject;
+    //transform = relatedGameObject.transform;
+  }
+
+  public boolean collisionEnter(GameObject other) {
+    boolean result = false;
+    this.self = other;
+    
+    if (other.transform.position.x + other.transform.scale.x + other.rb.velocity.x > relatedGameObject.transform.position.x && 
+      other.transform.position.x + other.rb.velocity.x < relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x && 
+      other.transform.position.y + other.transform.scale.y > relatedGameObject.transform.position.y && 
+      other.transform.position.y < relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y && other != relatedGameObject) {
+
+      
+        fill(255, 0, 0);
+        rect(other.transform.position.x, other.transform.position.y, 10, 10);
+      result = true;
+    //bouncingRectSpeedX *= -1;
+  }
+  //bounce off left and right edges of screen
+  else if(other.transform.position.x < 0 || other.transform.position.x + other.transform.scale.x > width){
+    //result = true;
+    //bouncingRectSpeedX *= -1;
+  }
+  
+  //if I keep moving in my current Y direction, will I collide with the center rectangle?
+  if (other.transform.position.x + other.transform.scale.x > relatedGameObject.transform.position.x && 
+      other.transform.position.x < relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x && 
+      other.transform.position.y + other.transform.scale.y + other.rb.velocity.y > relatedGameObject.transform.position.y && 
+      other.transform.position.y + other.rb.velocity.y < relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y && other != relatedGameObject) {
+    result = true;
+    //bouncingRectSpeedY *= -1;
+  }
+    
+    
+    //rect(other.transform.position.x, other.transform.position.y, other.transform.scale.x, other.transform.scale.x);
+    //rect(relatedGameObject.transform.position.x, relatedGameObject.transform.position.y, relatedGameObject.transform.scale.x, relatedGameObject.transform.scale.x);
+    
+    /*if (other.transform.position.x + other.transform.scale.x >= relatedGameObject.transform.position.x &&
+      other.transform.position.x - other.transform.scale.x <= relatedGameObject.transform.position.x + transform.scale.x &&
+      other.transform.position.y + other.transform.scale.y >= relatedGameObject.transform.position.y &&
+      other.transform.position.y <= relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y && other != relatedGameObject) {
+        fill(255, 0, 0);
+        rect(other.transform.position.x, other.transform.position.y, 10, 10);
+      result = true;
+    } else {
+
+      result = false;
+    }*/
+    
+    
+    /*if (other.position.y <= transform.position.y &&
+     other.position.y >= transform.position.y + transform.scale.y) {
+     result = true;
+     }*/
+    return result;
+  }
+
+  public boolean collisionExit(Transform other) {
+    boolean result = false;
+    if (collisionEntered) {
+      for (int i = 0; i<transform.position.x; i++) {
+        if (other.position.x != transform.position.x + i) {
+          result = true;
+          collisionEntered = false;
+        }
+      }
+      for (int i = 0; i<transform.position.y; i++) {
+        if (other.position.y != transform.position.y + i) {
+          result = true;
+          collisionEntered = false;
+        }
+      }
+    }
+    return result;
+  }
+
+  public void Collision() {
+    for (int i = 0; i < GameController.gameObjects.size(); i++) {
+      
+      //rect(GameController.gameObjects.get(i).transform.position.x, GameController.gameObjects.get(i).transform.position.y, GameController.gameObjects.get(i).transform.scale.x, GameController.gameObjects.get(i).transform.scale.y);
+      
+      if ( collisionEnter(GameController.gameObjects.get(i))) {
+        if (!GameController.gameObjects.get(i).collider.isTrigger) {
+          //Collision
+          
+          GameController.gameObjects.get(i).rb.velocity.x -= GameController.gameObjects.get(i).rb.velocity.x;
+          GameController.gameObjects.get(i).rb.velocity.y -= GameController.gameObjects.get(i).rb.velocity.y;
+        } else {
+          //Trigger
+        }
+      } else {
+        if (GameController.gameObjects.get(i).rb.useGravity) {
+          //Fall
+        }
+      }
+    }
+  }
+}

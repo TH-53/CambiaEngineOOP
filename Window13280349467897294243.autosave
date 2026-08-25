@@ -1,0 +1,30 @@
+public class Window extends UI_Element{
+
+    public Transform transform;
+    ArrayList<UI_Element> uiElements = new ArrayList<UI_Element>();
+
+
+
+    public Window(Color taint, float x, float y, float sx, float sy){
+        
+        
+    }
+
+    public Window(Color taint, float x, float y, float sx, float sy, String type){
+        switch(type){
+        case "game":
+        if(mode == "play"){
+        
+        }
+        break;
+        case "engine": 
+        if(mode == "engine"){
+            //fill(taint >> 16 & 0xFF, taint >> 8 & 0xFF, taint & 0xFF);
+            rect(x, y, sx, sy);
+        }
+        break;
+
+        }
+    }
+
+}

@@ -1,0 +1,16 @@
+{
+  "player_colliderTrigger": false,
+  "player_lifetime": -1,
+  "player_gravityScale": true,
+  "player_componentCount": 0,
+  "player_colliderType": "box",
+  "player_shapeType": "Rect",
+  "0": "player",
+  "player_posY": 450,
+  "player_colliderActive": true,
+  "player_posX": 800,
+  "player_scaX": 20,
+  "gOCount": 1,
+  "player_scaY": 20,
+  "player_shape": "none.svg"
+}

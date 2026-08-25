@@ -1,0 +1,1331 @@
+public class BoxCollider2D extends Collider {
+
+  //private Transform transform = new Transform();
+  public boolean collisionEntered = false;
+  private GameObject relatedGameObject;
+  private GameObject other;
+
+  public boolean isTrigger;
+  public boolean active;
+  private boolean yCollision = false;
+
+  public Vector2 collisionOrigin = new Vector2(0, 0);
+  public boolean leftEdgeCollision = true;
+  public boolean rightEdgeCollision = true;
+  public boolean topEdgeCollision = true;
+  public boolean bottomEdgeCollision = true;
+  private boolean leftCollision = false;
+  private boolean rightCollision = false;
+  private boolean upCollision = false;
+  private boolean downCollision = false;
+
+  public float friction = 0;
+  public float bouncyness = 0;
+
+  public BoxCollider2D(GameObject relatedGameObject) {
+    this.relatedGameObject = relatedGameObject;
+    //transform = relatedGameObject.transform;
+  }
+
+  public boolean triggerEnter(GameObject other) {
+    boolean result = false;
+    this.other = other;
+
+    //if I keep moving in my current X direction, will I collide with the center rectangle?
+    if (relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x + relatedGameObject.rb.velocity.x > other.transform.position.x &&
+      relatedGameObject.transform.position.x + relatedGameObject.rb.velocity.x < other.transform.position.x + other.transform.scale.x &&
+      relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y > other.transform.position.y &&
+      relatedGameObject.transform.position.y < other.transform.position.y + other.transform.scale.y
+      && relatedGameObject != other) {
+
+      //Left Side Object Collision
+      if (relatedGameObject.transform.position.x > other.transform.position.x) {
+        if (!collisionEntered) {
+          //println(relatedGameObject.name + "right collision1");
+
+          leftCollision = true;
+
+          if (!relatedGameObject.rb.isKinematic) {
+            //snap back
+            println(relatedGameObject.name + "right collision1");
+            relatedGameObject.transform.position.x = other.transform.position.x + other.transform.scale.x;
+            relatedGameObject.transform.position.x = other.transform.position.x + other.transform.scale.x;
+          }
+
+
+          collisionEntered = true;
+        }
+        if (relatedGameObject.rb.velocity.x < 0 /*&& !collisionEntered*/) {
+          collisionOrigin.x = 1;
+          result = true;
+        } else {
+          leftCollision = false;
+        }
+      }
+
+
+      //Right Side Object Collision
+      if (relatedGameObject.transform.position.x < other.transform.position.x) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(relatedGameObject.name + "left collision1");
+          
+          rightCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+            println(relatedGameObject.name + "left collision1");
+          relatedGameObject.transform.position.x = other.transform.position.x - relatedGameObject.transform.scale.x;
+          relatedGameObject.transform.position.x = other.transform.position.x - relatedGameObject.transform.scale.x;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.x > 0 /*&& !collisionEntered*/) {
+          collisionOrigin.x = -1;
+          result = true;
+        } else {
+          rightCollision = false;
+        }
+      }
+
+
+      fill(255, 0, 0);
+      rect(relatedGameObject.transform.position.x, relatedGameObject.transform.position.y, 10, 10);
+      
+      //snap back
+      //other.transform.position.x = relatedGameObject.transform.position.x + other.transform.scale.x;
+    } else if(!leftCollision && !rightCollision) {
+      //collisionEntered = false;
+      //collisionOrigin.x = 0;
+    }
+
+
+
+
+
+    //if I keep moving in my current Y direction, will I collide with the center rectangle?
+    if (relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x > other.transform.position.x &&
+      relatedGameObject.transform.position.x < other.transform.position.x + other.transform.scale.x &&
+      relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y + relatedGameObject.rb.velocity.y > other.transform.position.y &&
+      relatedGameObject.transform.position.y + relatedGameObject.rb.velocity.y < other.transform.position.y + other.transform.scale.y
+      && relatedGameObject != other) {
+
+
+      //Bottom Side Object Collision
+      if (relatedGameObject.transform.position.y < other.transform.position.y) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(relatedGameObject.name + "up collision");
+          
+          downCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+          relatedGameObject.transform.position.y = other.transform.position.y - relatedGameObject.transform.scale.y;
+          relatedGameObject.transform.position.y = other.transform.position.y - relatedGameObject.transform.scale.y;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.y > 0) {
+          collisionOrigin.y = -1;
+          result = true;
+        } else {
+          downCollision = false;
+        }
+      }
+
+      //Top Side Object Collision
+      if (relatedGameObject.transform.position.y > other.transform.position.y) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(other.name + "down collision");
+          
+          upCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+          relatedGameObject.transform.position.y = other.transform.position.y + other.transform.scale.y;
+          relatedGameObject.transform.position.y = other.transform.position.y + other.transform.scale.y;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.y < 0) {
+          collisionOrigin.y = 1;
+          result = true;
+        } else {
+          upCollision = false;
+        }
+      }
+
+
+    }
+
+    return result;
+  }
+
+  public boolean collisionEnter(GameObject other) {
+    boolean result = false;
+    this.other = other;
+
+
+    //if I keep moving in my current X direction, will I collide with the center rectangle?
+    if (relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x + relatedGameObject.rb.velocity.x > other.transform.position.x &&
+      relatedGameObject.transform.position.x + relatedGameObject.rb.velocity.x < other.transform.position.x + other.transform.scale.x &&
+      relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y > other.transform.position.y &&
+      relatedGameObject.transform.position.y < other.transform.position.y + other.transform.scale.y
+      && relatedGameObject != other) {
+
+      //Left Side Object Collision
+      if (relatedGameObject.transform.position.x > other.transform.position.x) {
+        if (!collisionEntered) {
+          //println(relatedGameObject.name + "right collision1");
+          
+          leftCollision = true;
+          
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+            println(relatedGameObject.name + "right collision1");
+          relatedGameObject.transform.position.x = other.transform.position.x + other.transform.scale.x;
+          relatedGameObject.transform.position.x = other.transform.position.x + other.transform.scale.x;
+          }
+          
+
+          collisionEntered = true;
+        }
+        if (relatedGameObject.rb.velocity.x < 0 /*&& !collisionEntered*/) {
+          collisionOrigin.x = 1;
+          result = true;
+        } else {
+          leftCollision = false;
+        }
+      }
+
+
+      //Right Side Object Collision
+      if (relatedGameObject.transform.position.x < other.transform.position.x) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(relatedGameObject.name + "left collision1");
+          
+          rightCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+            println(relatedGameObject.name + "left collision1");
+          relatedGameObject.transform.position.x = other.transform.position.x - relatedGameObject.transform.scale.x;
+          relatedGameObject.transform.position.x = other.transform.position.x - relatedGameObject.transform.scale.x;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.x > 0 /*&& !collisionEntered*/) {
+          collisionOrigin.x = -1;
+          result = true;
+        } else {
+          rightCollision = false;
+        }
+      }
+
+
+      fill(255, 0, 0);
+      rect(relatedGameObject.transform.position.x, relatedGameObject.transform.position.y, 10, 10);
+      
+      //snap back
+      //other.transform.position.x = relatedGameObject.transform.position.x + other.transform.scale.x;
+    } else if(!leftCollision && !rightCollision) {
+      //collisionEntered = false;
+      //collisionOrigin.x = 0;
+    }
+
+
+
+
+
+    //if I keep moving in my current Y direction
+    if (relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x > other.transform.position.x &&
+      relatedGameObject.transform.position.x < other.transform.position.x + other.transform.scale.x &&
+      relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y + relatedGameObject.rb.velocity.y > other.transform.position.y &&
+      relatedGameObject.transform.position.y + relatedGameObject.rb.velocity.y < other.transform.position.y + other.transform.scale.y
+      && relatedGameObject != other) {
+
+
+      //Bottom Side Object Collision
+      if (relatedGameObject.transform.position.y < other.transform.position.y) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(relatedGameObject.name + "up collision");
+          
+          downCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+          relatedGameObject.transform.position.y = other.transform.position.y - relatedGameObject.transform.scale.y;
+          relatedGameObject.transform.position.y = other.transform.position.y - relatedGameObject.transform.scale.y;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.y > 0) {
+          collisionOrigin.y = -1;
+          result = true;
+        } else {
+          downCollision = false;
+        }
+      }
+
+      //Top Side Object Collision
+      if (relatedGameObject.transform.position.y > other.transform.position.y) {
+        if (!relatedGameObject.collider.collisionEntered) {
+          //println(other.name + "down collision");
+          
+          upCollision = true;
+
+          if(!relatedGameObject.rb.isKinematic){
+            //snap back
+          relatedGameObject.transform.position.y = other.transform.position.y + other.transform.scale.y;
+          relatedGameObject.transform.position.y = other.transform.position.y + other.transform.scale.y;
+          }
+          
+
+          relatedGameObject.collider.collisionEntered = true;
+        }
+        
+        if (relatedGameObject.rb.velocity.y < 0) {
+          collisionOrigin.y = 1;
+          result = true;
+        } else {
+          upCollision = false;
+        }
+      }
+
+      
+      //snap back
+      //other.transform.position.y = relatedGameObject.transform.position.y + other.transform.scale.y;
+    } else {
+      //collisionEntered = false;
+      //collisionOrigin.y = 0;
+    }
+
+    return result;
+  }
+
+
+  public boolean collisionExit() {
+    boolean result = false;
+    if (collisionEntered && !leftCollision && !rightCollision && !upCollision && !downCollision/* &&
+      !leftEdgeCollision && !rightEdgeCollision && !upEdgeCollision && !downEdgeCollision*/) {
+      result = true;
+    }
+    return result;
+  }
+
+  public boolean collisionExit(GameObject other) {
+    boolean result = false;
+    if (collisionEntered && !collisionEnter(other)) {
+      result = true;
+    }
+    return result;
+  }
+
+  void EdgeCollision(){
+    	//Edge Collision
+
+    //left edge collision
+    if (relatedGameObject.transform.position.x < 0 && leftEdgeCollision) {
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "right collision1");
+        collisionOrigin.x = 1;
+        leftCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.x = 0;
+        relatedGameObject.transform.position.x = 0;
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.x < 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.x *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+        }
+        
+      } else {
+        leftCollision = false;
+      }
+    }
+
+    //right edge collision
+    if (relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x > width && rightEdgeCollision) {
+
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "left collision1");
+        collisionOrigin.x = -1;
+        rightCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.x = width - relatedGameObject.transform.scale.x;
+        relatedGameObject.transform.position.x = width - relatedGameObject.transform.scale.x;
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.x > 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.x *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+        }
+        
+      } else {
+        rightCollision = false;
+      }
+    }
+
+
+    //top edge collision
+    if (relatedGameObject.transform.position.y < 0 && topEdgeCollision) {
+
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "down collision");
+        collisionOrigin.y = 1;
+        upCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.y = 0;
+        relatedGameObject.transform.position.y = 0;
+
+        relatedGameObject.collider.collisionEntered = true;
+        //relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+      }
+      if (relatedGameObject.rb.velocity.y < 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.y *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+        }
+        
+      } else {
+        upCollision = false;
+      }
+    }
+
+    //bottom edge collision
+    if (relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y > height && bottomEdgeCollision) {
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "up collision");
+        collisionOrigin.y = -1;
+        downCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        /*for(int i = 0; i < 480; i++){
+         println(i);
+         relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+         }*/
+
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.y > 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.y *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+        //relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        }
+        
+      } else {
+        downCollision = false;
+      }
+    }
+
+  }
+
+  public void Collision() {
+    //println(object.collider.bouncyness);
+    for (int i = 0; i < GameController.gameObjects.size(); i++) {
+
+      //rect(GameController.gameObjects.get(i).transform.position.x, GameController.gameObjects.get(i).transform.position.y, GameController.gameObjects.get(i).transform.scale.x, GameController.gameObjects.get(i).transform.scale.y);
+
+      if ( collisionEnter(GameController.gameObjects.get(i))) {
+        if (!relatedGameObject.collider.isTrigger) {
+          //Collision
+          //relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+          //relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+
+          if (collisionOrigin.x == -1 || collisionOrigin.x == 1) {
+
+            //GameController.gameObjects.get(i).rb.velocity.x -= GameController.gameObjects.get(i).rb.velocity.x;
+            if (!GameController.gameObjects.get(i).rb.isKinematic && !relatedGameObject.rb.isKinematic && bouncyness == 0 && bouncyness == 0) {
+              println("0");
+              GameController.gameObjects.get(i).rb.velocity.x = GameController.gameObjects.get(i).rb.velocity.x -
+              GameController.gameObjects.get(i).rb.velocity.x + relatedGameObject.rb.velocity.x;
+              relatedGameObject.rb.velocity.x = relatedGameObject.rb.velocity.x -
+              relatedGameObject.rb.velocity.x + GameController.gameObjects.get(i).rb.velocity.x;
+              
+            }
+            else if(!relatedGameObject.rb.isKinematic && bouncyness == 0){
+              relatedGameObject.rb.velocity.x = relatedGameObject.rb.velocity.x -
+              relatedGameObject.rb.velocity.x;
+            }
+            else if(!GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0){
+              /*GameController.gameObjects.get(i).rb.velocity.x = GameController.gameObjects.get(i).rb.velocity.x -
+              GameController.gameObjects.get(i).rb.velocity.x;*/
+            }
+            
+
+            if(bouncyness > 0){
+              relatedGameObject.rb.velocity.x *= bouncyness * -1;
+            }
+            
+            //GameController.gameObjects.get(i).rb.velocity.x *= -1;
+            //GameController.gameObjects.get(i).rb.velocity.x *= bouncyness * -1;
+            //GameController.gameObjects.get(i).rb.velocity.x = 0;
+          }
+          if (collisionOrigin.y == -1 || collisionOrigin.y == 1) {
+            //GameController.gameObjects.get(i).rb.velocity.y -= GameController.gameObjects.get(i).rb.velocity.y;
+
+            if (!relatedGameObject.rb.isKinematic && !GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0) {
+              println("0");
+              GameController.gameObjects.get(i).rb.velocity.y = GameController.gameObjects.get(i).rb.velocity.y -
+              GameController.gameObjects.get(i).rb.velocity.y + relatedGameObject.rb.velocity.y;
+              relatedGameObject.rb.velocity.y = relatedGameObject.rb.velocity.y -
+              relatedGameObject.rb.velocity.y + GameController.gameObjects.get(i).rb.velocity.y;
+              
+            }
+            else if(!relatedGameObject.rb.isKinematic && bouncyness == 0){
+              relatedGameObject.rb.velocity.y = relatedGameObject.rb.velocity.y -
+              relatedGameObject.rb.velocity.y;
+            }
+            else if(!GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0){
+              /*GameController.gameObjects.get(i).rb.velocity.y = GameController.gameObjects.get(i).rb.velocity.y -
+              GameController.gameObjects.get(i).rb.velocity.y;*/
+            }
+            
+            
+            if(bouncyness > 0){
+              relatedGameObject.rb.velocity.y *= bouncyness * -1;
+            }
+            
+            //GameController.gameObjects.get(i).rb.velocity.y *= -1;
+            //GameController.gameObjects.get(i).rb.velocity.y *= bouncyness * -1;
+            //GameController.gameObjects.get(i).rb.velocity.y = 0;
+          }
+        } else {
+          //Trigger
+        }
+      } else {
+        if (GameController.gameObjects.get(i).rb.useGravity) {
+          //Fall
+        }
+      }
+    }
+
+    EdgeCollision();
+    
+
+    if (collisionExit()) {
+      collisionEntered = false;
+    }
+  }
+}
+
+public class CircleCollider2D extends Collider{
+
+  private Transform transform = new Transform();
+  private boolean collisionEntered = false;
+  private GameObject relatedGameObject;
+
+  public boolean isTrigger = false;
+  public boolean active = true;
+  public Vector2 center;
+  //public Vector2 center = transform.position;  
+  public float radius = transform.scale.x * 0.5;
+  
+  public Vector2 collisionOrigin = new Vector2(0, 0);
+  public boolean leftEdgeCollision = true;
+  public boolean rightEdgeCollision = true;
+  public boolean topEdgeCollision = true;
+  public boolean bottomEdgeCollision = true;
+  private boolean leftCollision = false;
+  private boolean rightCollision = false;
+  private boolean upCollision = false;
+  private boolean downCollision = false;
+
+  public float friction = 0;
+  public float bouncyness = 0;
+
+  public CircleCollider2D(GameObject relatedGameObject) {
+    this.relatedGameObject = relatedGameObject;
+    center = new Vector2(relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x * 0.5,
+    relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y * 0.5);
+    transform = relatedGameObject.transform;
+    radius = transform.scale.x * 0.5;
+  }
+
+  public boolean collisionEnter(GameObject other) {
+    boolean result = false;
+    if (dist(other.transform.position.x, other.transform.position.y, center.x, center.y) < radius) {
+      result = true;
+      println("collide");
+    } else {
+      result = false;
+    }
+    /*if (other.position.y <= transform.position.y &&
+     other.position.y >= transform.position.y + transform.scale.y) {
+     result = true;
+     }*/
+    return result;
+  }
+
+  public boolean collisionExit(GameObject other) {
+    boolean result = false;
+    if (collisionEntered) {
+      for (int i = 0; i<transform.position.x; i++) {
+        if (other.transform.position.x != transform.position.x + i) {
+          result = true;
+          collisionEntered = false;
+        }
+      }
+      for (int i = 0; i<transform.position.y; i++) {
+        if (other.transform.position.y != transform.position.y + i) {
+          result = true;
+          collisionEntered = false;
+        }
+      }
+    }
+    return result;
+  }
+  
+  public boolean collisionExit() {
+    boolean result = false;
+    if (collisionEntered && !leftCollision && !rightCollision && !upCollision && !downCollision/* &&
+      !leftEdgeCollision && !rightEdgeCollision && !upEdgeCollision && !downEdgeCollision*/) {
+      result = true;
+    }
+    return result;
+  }
+
+  void EdgeCollision(){
+    //Edge Collision
+
+    //left edge collision
+    if (dist(0, center.y, center.x, center.y) < radius && leftEdgeCollision) {
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "right collision1");
+        collisionOrigin.x = 1;
+        leftCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.x = 0;
+        relatedGameObject.transform.position.x = 0;
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.x < 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.x *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+        }
+        
+      } else {
+        leftCollision = false;
+      }
+    }
+
+    //right edge collision
+    if (dist(width, center.y, center.x, center.y) < radius && rightEdgeCollision) {
+
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "left collision1");
+        collisionOrigin.x = -1;
+        rightCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.x = width - relatedGameObject.transform.scale.x;
+        relatedGameObject.transform.position.x = width - relatedGameObject.transform.scale.x;
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.x > 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.x *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+        }
+        
+      } else {
+        rightCollision = false;
+      }
+    }
+
+
+    //top edge collision
+    if (dist(center.x, 0, center.x, center.y) < radius && topEdgeCollision) {
+
+
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "down collision");
+        collisionOrigin.y = 1;
+        upCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.y = 0;
+        relatedGameObject.transform.position.y = 0;
+
+        relatedGameObject.collider.collisionEntered = true;
+        //relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+      }
+      if (relatedGameObject.rb.velocity.y < 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.y *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+        }
+        
+      } else {
+        upCollision = false;
+      }
+    }
+
+    //bottom edge collision
+    if (dist(center.x, height, center.x, center.y) < radius && bottomEdgeCollision) {
+      //println("ball");
+      if (!relatedGameObject.collider.collisionEntered) {
+        //println(relatedGameObject.name + "up collision");
+        collisionOrigin.y = -1;
+        downCollision = true;
+
+        //snap back
+        relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        /*for(int i = 0; i < 480; i++){
+         println(i);
+         relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+         }*/
+
+
+        relatedGameObject.collider.collisionEntered = true;
+      }
+      if (relatedGameObject.rb.velocity.y > 0) {
+        if(bouncyness > 0){
+          relatedGameObject.rb.velocity.y *= bouncyness * -1;
+        }else{
+          relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+        //relatedGameObject.transform.position.y = height - relatedGameObject.transform.scale.y;
+        }
+        
+      } else {
+        downCollision = false;
+      }
+    }
+  }
+
+  public void Collision() {
+    center = new Vector2(relatedGameObject.transform.position.x + relatedGameObject.transform.scale.x * 0.5,
+    relatedGameObject.transform.position.y + relatedGameObject.transform.scale.y * 0.5);
+    fill(255, 0, 0);
+    rect(center.x, center.y, 50, 50);
+    fill(255, 255, 0);
+    rect(relatedGameObject.transform.position.x, relatedGameObject.transform.position.y, 5, 5);
+    //println("ball");
+    //println(object.collider.bouncyness);
+    for (int i = 0; i < GameController.gameObjects.size(); i++) {
+
+      //rect(GameController.gameObjects.get(i).transform.position.x, GameController.gameObjects.get(i).transform.position.y, GameController.gameObjects.get(i).transform.scale.x, GameController.gameObjects.get(i).transform.scale.y);
+
+      if (collisionEnter(GameController.gameObjects.get(i))) {
+        if (!relatedGameObject.collider.isTrigger) {
+          //Collision
+          //relatedGameObject.rb.velocity.x -= relatedGameObject.rb.velocity.x;
+          //relatedGameObject.rb.velocity.y -= relatedGameObject.rb.velocity.y;
+
+          if (collisionOrigin.x == -1 || collisionOrigin.x == 1) {
+
+            //GameController.gameObjects.get(i).rb.velocity.x -= GameController.gameObjects.get(i).rb.velocity.x;
+            if (!GameController.gameObjects.get(i).rb.isKinematic && !relatedGameObject.rb.isKinematic && bouncyness == 0 && bouncyness == 0) {
+              println("0");
+              GameController.gameObjects.get(i).rb.velocity.x = GameController.gameObjects.get(i).rb.velocity.x -
+              GameController.gameObjects.get(i).rb.velocity.x + relatedGameObject.rb.velocity.x;
+              relatedGameObject.rb.velocity.x = relatedGameObject.rb.velocity.x -
+              relatedGameObject.rb.velocity.x + GameController.gameObjects.get(i).rb.velocity.x;
+              
+            }
+            else if(!relatedGameObject.rb.isKinematic && bouncyness == 0){
+              relatedGameObject.rb.velocity.x = relatedGameObject.rb.velocity.x -
+              relatedGameObject.rb.velocity.x;
+            }
+            else if(!GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0){
+              /*GameController.gameObjects.get(i).rb.velocity.x = GameController.gameObjects.get(i).rb.velocity.x -
+              GameController.gameObjects.get(i).rb.velocity.x;*/
+            }
+            
+
+            if(bouncyness > 0){
+              relatedGameObject.rb.velocity.x *= bouncyness * -1;
+            }
+            
+            //GameController.gameObjects.get(i).rb.velocity.x *= -1;
+            //GameController.gameObjects.get(i).rb.velocity.x *= bouncyness * -1;
+            //GameController.gameObjects.get(i).rb.velocity.x = 0;
+          }
+          if (collisionOrigin.y == -1 || collisionOrigin.y == 1) {
+            //GameController.gameObjects.get(i).rb.velocity.y -= GameController.gameObjects.get(i).rb.velocity.y;
+
+            if (!relatedGameObject.rb.isKinematic && !GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0) {
+              println("0");
+              GameController.gameObjects.get(i).rb.velocity.y = GameController.gameObjects.get(i).rb.velocity.y -
+              GameController.gameObjects.get(i).rb.velocity.y + relatedGameObject.rb.velocity.y;
+              relatedGameObject.rb.velocity.y = relatedGameObject.rb.velocity.y -
+              relatedGameObject.rb.velocity.y + GameController.gameObjects.get(i).rb.velocity.y;
+              
+            }
+            else if(!relatedGameObject.rb.isKinematic && bouncyness == 0){
+              relatedGameObject.rb.velocity.y = relatedGameObject.rb.velocity.y -
+              relatedGameObject.rb.velocity.y;
+            }
+            else if(!GameController.gameObjects.get(i).rb.isKinematic && bouncyness == 0){
+              /*GameController.gameObjects.get(i).rb.velocity.y = GameController.gameObjects.get(i).rb.velocity.y -
+              GameController.gameObjects.get(i).rb.velocity.y;*/
+            }
+            
+            
+            if(bouncyness > 0){
+              relatedGameObject.rb.velocity.y *= bouncyness * -1;
+            }
+            
+            //GameController.gameObjects.get(i).rb.velocity.y *= -1;
+            //GameController.gameObjects.get(i).rb.velocity.y *= bouncyness * -1;
+            //GameController.gameObjects.get(i).rb.velocity.y = 0;
+          }
+        } else {
+          //Trigger
+        }
+      } else {
+        if (GameController.gameObjects.get(i).rb.useGravity) {
+          //Fall
+        }
+      }
+    }
+
+    EdgeCollision();
+    
+
+    if (collisionExit()) {
+      collisionEntered = false;
+    }
+  }
+}
+
+public class Text extends UI_Element{
+  
+  public String content;
+  public Transform transform;
+  public int textSize = 10;
+  public Color tint = new Color(255);
+  
+  public Text(Color tint, int textSize, String content, float x, float y, float sx, float sy){
+    transform.position.x = x;
+    transform.position.y = y;
+    transform.scale.x = sx;
+    transform.scale.y = sy;
+    this.content = content;
+    this.textSize = textSize;
+    //fill(tint);
+    textSize(textSize);
+    text(content, x, y);
+  }
+}
+
+public class Button extends UI_Element {
+
+  private GameObject relatedGameObject;
+  public Transform transform;
+  public Vector2 corner;
+  public PShape shape;
+  public String state = "none";
+  public boolean hovered;
+  public boolean clicked;
+  public boolean selected;
+  public boolean hightlight = true;
+  public String type = "engine";
+
+  public Button(float x, float y, float sx, float sy) {
+    //buttons.add(this);
+    /*switch(mode) {
+    case "engine":
+      type = "engine";
+      break;
+    case "play":
+      type = "play";
+      break;
+    }*/
+    this.transform = new Transform();  // Initialize transform
+    this.corner = new Vector2(0, 0);  // Initialize corner
+    transform.position.x = x + sx /2;
+    transform.position.y = y + sy /2;
+    transform.scale.x = sx;
+    transform.scale.y = sy;
+    corner.x = x;
+    corner.y = y;
+
+    fill(255);
+    rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    GameController.uiElements.add(this);
+  }
+
+  public Button(PShape shape, float x, float y, float sx, float sy) {
+    //buttons.add(this);
+    this.shape = shape;
+    this.transform = new Transform();  // Initialize transform
+    this.corner = new Vector2(0, 0);  // Initialize corner
+    transform.position.x = x + sx /2;
+    transform.position.y = y + sy /2;
+    transform.scale.x = sx;
+    transform.scale.y = sy;
+    corner.x = x;
+    corner.y = y;
+
+    fill(255);
+    shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    GameController.uiElements.add(this);
+  }
+
+  public boolean hovering(Transform other) {
+
+    if (/*this.transform.position.x + this.transform.scale.x > other.position.x &&
+      this.transform.position.x < other.position.x + other.scale.x &&
+      this.transform.position.y + this.transform.scale.y > other.position.y &&
+      this.transform.position.y < other.position.y + other.scale.y ||
+      this.transform.position.x + this.transform.scale.x > other.position.x &&
+      this.transform.position.x < other.position.x + other.scale.x &&
+      this.transform.position.y + this.transform.scale.y > other.position.y &&
+      this.transform.position.y < other.position.y + other.scale.y*/
+      this.corner.x + this.transform.scale.x > other.position.x - other.scale.x/2 &&
+      this.corner.x < (other.position.x - other.scale.x/2) + other.scale.x &&
+      this.corner.y + this.transform.scale.y > other.position.y - other.scale.y/2 &&
+      this.corner.y < (other.position.y - other.scale.y/2) + other.scale.y ||
+      this.corner.x + this.transform.scale.x > other.position.x - other.scale.x/2 &&
+      this.corner.x < (other.position.x - other.scale.x/2) + other.scale.x &&
+      this.corner.y + this.transform.scale.y > other.position.y - other.scale.y/2 &&
+      this.corner.y < (other.position.y - other.scale.y/2) + other.scale.y) {
+
+      hovered = true;
+      state = "hovering";
+      print("hover");
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public boolean hovering() {
+
+    if (this.corner.x + this.transform.scale.x > mouseX &&
+      this.corner.x < mouseX &&
+      this.corner.y + this.transform.scale.y > mouseY &&
+      this.corner.y < mouseY) {
+
+      hovered = true;
+      state = "hovering";
+      //print("hover");
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public boolean exit(Transform other) {
+
+    if (!hovering(other) && hovered) {
+      hovered = false;
+      state = "none";
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public void Update() {
+    if(mode.equals(type)){
+      if (this.shape != null) {
+      if (hovering()) {
+        if (hightlight) {
+          print("selected");
+          //image(shape, 0,0);
+          //tint(255, 255, 255, 100);
+          shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          fill(255, 255, 255, 100);
+          rect(transform.position.x, transform.position.y, transform.scale.x * 0.9, transform.scale.y * 0.9);
+          fill(255, 255, 255);
+          hightlight = false;
+          if(input.click){
+            print("click");
+          }
+        }
+      } else {
+        shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        hightlight = true;
+      }
+    } else {
+      if (hovering()) {
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(255, 255, 255, 100);
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(255, 255, 255);
+        if(input.click){
+            print("click");
+          }
+      } else {
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      }
+    }
+    }
+    
+  }
+}
+
+public class Inputfield extends UI_Element{
+
+  private GameObject relatedGameObject;
+  public Transform transform;
+  public PShape shape;
+  public String value = "";
+  public String state = "none";
+  public boolean onlyNumbers;
+  public boolean requireEnter = true;
+  public boolean replaceValue;
+  public boolean keepValue;
+  public String connectedVar;
+  public String connectedVarString;
+  public float connectedVarFloat;
+  private boolean startTyping = true;
+  public boolean hovered;
+  public boolean clicked;
+  public boolean selected;
+  public String entered = "";
+  boolean hightlight = true;
+
+  public Inputfield(float x, float y, float sx, float sy) {
+    //inputfields.add(this);
+    this.transform = new Transform();  // Initialize transform
+    transform.position.x = x;
+    transform.position.y = y;
+    transform.scale.x = sx;
+    transform.scale.y = sy;
+    rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+  }
+
+  public Inputfield(PShape shape, float x, float y, float sx, float sy) {
+    //inputfields.add(this);
+    this.shape = shape;
+    this.transform = new Transform();  // Initialize transform
+    transform.position.x = x;
+    transform.position.y = y;
+    transform.scale.x = sx;
+    transform.scale.y = sy;
+    shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+  }
+
+  public boolean hovering(Transform other) {
+
+    if (this.transform.position.x + this.transform.scale.x > other.position.x &&
+      this.transform.position.x < other.position.x + other.scale.x &&
+      this.transform.position.y + this.transform.scale.y > other.position.y &&
+      this.transform.position.y < other.position.y + other.scale.y ||
+      this.transform.position.x + this.transform.scale.x > other.position.x &&
+      this.transform.position.x < other.position.x + other.scale.x &&
+      this.transform.position.y + this.transform.scale.y > other.position.y &&
+      this.transform.position.y < other.position.y + other.scale.y) {
+
+      hovered = true;
+      state = "hovering";
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public boolean exit(Transform other) {
+
+    if (!hovering(other) && hovered) {
+      hovered = false;
+      state = "none";
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public void KeyPress(String input) {
+    if (selected) {
+      if (input == "§**BACKSPACE**§") {
+        if (value.length() > 0) {
+          value = value.substring(0, value.length()-1);
+        }
+      } else if(input == "§**DELETE**§") {
+        //nothing
+      } else if(input == "§**ENTER**§"){
+        Send();
+      } else if(onlyNumbers){
+        if(replaceValue && startTyping){
+          startTyping = false;
+          value = "";
+        }
+        switch (input) {
+          case 0 + "" :
+            value += input;
+          break;
+          case 1 + "" :
+            value += input;
+          break;
+          case 2 + "" :
+            value += input;
+          break;
+          case 3 + "" :
+            value += input;
+          break;
+          case 4 + "" :
+            value += input;
+          break;
+          case 5 + "" :
+            value += input;
+          break;
+          case 6 + "" :
+            value += input;
+          break;
+          case 7 + "" :
+            value += input;
+          break;
+          case 8 + "" :
+            value += input;
+          break;
+          case 9 + "" :
+            value += input;
+          break;
+        }
+        
+      } else {
+        value += input;
+      }
+    }
+    Update();
+    println(value);
+  }
+
+  public void Send(){
+    println("Send");
+    startTyping = true;
+    entered = value;
+    if(!keepValue){
+      value = "";
+    }
+  }
+
+  public void Update() {
+    if (this.shape != null) {
+      if (selected) {
+        
+        if (hightlight) {
+          //startTyping = true;
+          print("selected");
+          shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          fill(255, 255, 255, 100);
+          rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          fill(0, 0, 0);
+          textSize(transform.scale.y * 0.8);
+          text(value, transform.position.x * 1.03, transform.position.y + transform.scale.y * 0.7);
+          fill(255, 255, 255);
+          hightlight = false;
+        }
+      } else {
+        if(!requireEnter && value != ""){
+          /*println("Send0");
+          Send();*/
+        }
+        shape(this.shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(0, 0, 0);
+        textSize(transform.scale.y * 0.8);
+        text(value, transform.position.x * 1.03, transform.position.y + transform.scale.y * 0.7);
+        fill(255, 255, 255);
+        hightlight = true;
+      }
+    } else {
+      if (selected) {
+        //startTyping = true;
+        fill(100, 100, 100);
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(255, 255, 255, 100);
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(0, 0, 0);
+        textSize(transform.scale.y * 0.8);
+        text(value, transform.position.x * 1.03, transform.position.y + transform.scale.y * 0.7);
+        fill(100, 100, 100);
+      } else {
+        if(!requireEnter && value != ""){
+          /*println("Send0");
+          Send();*/
+        }
+        rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+        fill(0, 0, 0);
+        textSize(transform.scale.y * 0.8);
+        text(value, transform.position.x * 1.03, transform.position.y + transform.scale.y * 0.7);
+        fill(100, 100, 100);
+      }
+    }
+  }
+}
+
+public class GameObject extends Object {
+
+  public String name = "null";
+  public Transform transform = new Transform();
+  private PGraphics pg;
+
+  public ArrayList<Component> Components = new ArrayList<Component>();
+  public GameObject parent;
+  public ArrayList<GameObject> children = new ArrayList<GameObject>();
+  public color shapeColor = color(255);
+  public PShape shape = loadShape("snowhouse.svg");
+  public Rigidbody2D rb = new Rigidbody2D(this);
+  public Collider collider = new BoxCollider2D(this);
+  private boolean temp = false;
+
+  public boolean activeSelf() {
+
+    return true;
+  }
+
+  public GameObject() {
+    
+  }
+
+  public GameObject(String name, PShape shape, Transform transform, boolean useGravity) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+    rb.useGravity = useGravity;
+  }
+
+  public GameObject(String name, PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+  }
+
+  public GameObject(String name, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.name = name;
+  }
+
+  public GameObject(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+  }
+
+
+
+
+  public void Add(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+  }
+  
+  
+  public void AddComponent() {
+    Component component = new Player(this);
+    Components.add(component);
+  }
+
+  /*public void addComponent(Class component) {
+   Components.add(component);
+   }*/
+
+  public void Start() {
+    //Component Start
+    for (int i = 0; i < Components.size(); i++) {
+      Components.get(i).Start();
+    }
+    
+    pg = createGraphics(int(transform.scale.x), int(transform.scale.y));
+  }
+
+  public void Update() {
+    //Component Update
+    for (int i = 0; i < Components.size(); i++) {
+      Components.get(i).Update();
+      
+    }
+    
+    collider.Collision();
+    
+    
+    
+    pg.beginDraw();
+    pg.shape(shape, transform.scale.x, transform.scale.y);
+    pg.endDraw();
+
+    tint(255, 100);
+    //image(pg, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+
+    //Redraw
+    //background(#4FB6F5);
+    fill(#4FB6F5);                                                         //Clear out redundant shape
+    noStroke();
+    //rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    /*shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.scale.x, transform.scale.y);*/
+    transform.GetPosition().x += rb.velocity.x;                        //Update Position X
+    transform.GetPosition().y += rb.velocity.y;                        //Update Position Y
+    fill(shapeColor);                                                       //Update Color
+    //fill(0, 0, 0, 0);
+    rotate(radians(transform.rotation.x));                             //Update Rotation
+    if(temp){
+      temp = false;
+      shape(shape, transform.GetPosition().x -= 2*transform.position.y, transform.GetPosition().y -= 2*transform.position.x,        //Draw shape at new Position
+      transform.scale.x, transform.scale.y);
+    }else{
+        shape(shape, transform.GetPosition().x, transform.GetPosition().y,        //Draw shape at new Position
+      transform.scale.x, transform.scale.y);
+    }
+    
+    
+    rotate(radians(-transform.rotation.x));
+  }
+
+  public void KeyPress(String input)  {
+    //Component KeyPress
+    for (int i = 0; i < Components.size(); i++) {
+      Components.get(i).KeyPress(input);
+      
+    }
+  }
+}

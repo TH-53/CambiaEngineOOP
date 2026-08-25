@@ -1,0 +1,10 @@
+
+
+float vx;
+float vy;
+
+
+public Vector2 velocity(float x, float y){
+    x = vx;
+    y = vy;
+}

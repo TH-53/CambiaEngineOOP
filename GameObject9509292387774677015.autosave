@@ -1,0 +1,79 @@
+public class GameObject extends Object {
+
+  public String name = "null";
+  public Transform transform = new Transform();
+
+  public ArrayList<Component> Components = new ArrayList<Component>();
+  public PShape shape = new PShape();
+  public Rigidbody2D rb = new Rigidbody2D(this);
+  public BoxCollider2D collider = new BoxCollider2D(this);
+
+  public boolean activeSelf() {
+
+    return true;
+  }
+
+  public GameObject(String name, PShape Shape, Transform transform, boolean useGravity) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    shape(Shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+    rb.useGravity = useGravity;
+  }
+
+  public GameObject(String name, PShape Shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    shape(Shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+  }
+
+  public GameObject(String name, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.name = name;
+  }
+
+  public GameObject(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+  }
+
+
+
+
+  public void Add(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+  }
+
+  /*public void addComponent(Class component) {
+   Components.add(component);
+   }*/
+
+  public void Start() {
+    for (int i = 0; i < Components.size(); i++) {
+      Components.get(i).Start();
+      Components.get(i).Update();
+    }
+  }
+
+  public void Update() {
+
+    
+    transform.GetPosition().x += rb.velocity.x;
+    transform.GetPosition().y += rb.velocity.y;
+    rect( transform.GetPosition().x, transform.GetPosition().y,
+      transform.scale.x, transform.scale.y);
+    //println(object.rb.velocity.y);
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.scale.x, transform.scale.y);
+  }
+}

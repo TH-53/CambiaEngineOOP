@@ -1,0 +1,115 @@
+public static ArrayList<GameObject> gameObjects = new ArrayList<GameObject>();
+Transform transform = new Transform();
+Transform transform1 = new Transform();
+GameObject gameObject;
+private GameObject object;
+private GameObject ground;
+private GameObject objectD;
+private GameObject objectL;
+private GameObject objectR;
+
+void InitializeScene()
+{
+
+  //surface.setResizable(true);
+
+  transform.SetPosition(new Vector2(525, 0));
+  transform.SetScale(new Vector2(50, 45));
+
+  transform1.SetPosition(new Vector2(500, 240));
+  transform1.SetScale(new Vector2(100, 90));
+
+  object = new GameObject("gO", loadShape("snowhouse.svg"), new Transform(525, 0, 50, 45));
+  objectD = new GameObject("gd", loadShape("snowhouse.svg"), new Transform(525, 500, 50, 45));
+  objectL = new GameObject("gl", loadShape("snowhouse.svg"), new Transform(10, 265, 50, 45));
+  objectR = new GameObject("gr", loadShape("snowhouse.svg"), new Transform(1060, 265, 50, 45));
+  PShape s = createShape(RECT, 0, 0, 1, 1);
+  s.setFill(color(10));
+  ground = new GameObject("g1", s, new Transform(500, 240, 100, 90));
+  ground.rb.useGravity = false;
+  objectL.rb.useGravity = false;
+  objectL.rb.velocity.x = 5;
+  objectR.rb.useGravity = false;
+  objectR.rb.velocity.x = -5;
+  object.rb.gravityScale = 5;
+  objectD.rb.gravityScale = -5;
+  //GameObject.Add();
+  //new GameObject(loadShape("snowhouse.svg"), transform);
+
+  //shape(loadShape("snowhouse.svg"), 0, 0, 40, 40);
+}
+
+void setup() {
+  size(1500, 1000);
+  InitializeScene();
+  loadPhysics();
+}
+
+void draw() {
+  //background(#4FB6F5);
+  updatePhysics();
+  shape(object.shape, object.transform.GetPosition().x += 1, object.transform.GetPosition().y,
+    object.transform.GetScale().x, object.transform.GetScale().y);
+  //shape(loadShape("snowhouse.svg"), 0, 0, 100, 90);
+
+
+
+
+
+
+  //object.rb.velocity.x += 1;
+  //object.addComponent(Rigidbody2D);
+  //object.Add(loadShape("snowhouse.svg"), transform);
+}
+
+void loadPhysics() {
+  for (int i = 0; i < gameObjects.size(); i++) {
+    gameObjects.get(i).rb.Physic();
+  }
+}
+
+void updatePhysics() {
+  for (int i = 0; i < gameObjects.size(); i++) {
+    gameObjects.get(i).Update();
+
+    //println(object.name);
+  }
+
+
+
+  if (ground.collider.collisionEnter(object.transform)) {
+
+
+    //object.rb.velocity.y -= object.rb.gravityScale;
+    object.rb.velocity.y = 0;
+    /*println("x");
+     println(object.transform.position.x);
+     println(ground.collider.transform.position.x);
+     println(ground.collider.transform.position.x + ground.transform.scale.x);
+     println("y");
+     println(object.transform.position.y);
+     println(ground.collider.transform.position.y);
+     println(ground.collider.transform.position.y + ground.transform.scale.y);*/
+  } else {
+    object.rb.velocity.y = object.rb.gravityScale;
+  }
+  if (ground.collider.collisionEnter(objectD.transform)) {
+    objectD.rb.velocity.y = 0;
+  } else {
+    objectD.rb.velocity.y = objectD.rb.gravityScale;
+  }
+
+  if (ground.collider.collisionEnter(objectL.transform)) {
+    objectL.rb.velocity.x = 0;
+  } else {
+    //objectL.rb.velocity.y = objectL.rb.gravityScale;
+    objectL.rb.velocity.x = 5;
+  }
+
+  if (ground.collider.collisionEnter(objectR.transform)) {
+    objectR.rb.velocity.x = 0;
+  } else {
+    //objectR.rb.velocity.y = objectR.rb.gravityScale;
+    objectR.rb.velocity.x = -5;
+  }
+}

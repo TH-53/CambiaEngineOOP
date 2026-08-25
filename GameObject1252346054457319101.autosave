@@ -1,0 +1,291 @@
+public class GameObject extends Object {
+
+  public String name = "null";
+  public Transform transform = new Transform();
+  private PGraphics pg;
+
+  public ArrayList<String> tags = new ArrayList<String>();
+  public String Layer;
+  public ArrayList<Component> components = new ArrayList<Component>();
+  public GameObject parent;
+  public ArrayList<GameObject> children = new ArrayList<GameObject>();
+  public color shapeColor = color(255);
+  public PShape shape = loadShape("none.svg");
+  public Rigidbody2D rb = new Rigidbody2D(this);
+  public Collider collider = new Collider(this, "box");
+  public String shapeType = "Asset";
+  public float lifetime = -1;
+  int startTime = millis();
+
+  public boolean activeSelf() {
+
+    return true;
+  }
+
+  public GameObject() {
+    GameController.gameObjects.add(this);
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public GameObject(String name, PShape shape, Transform transform, boolean useGravity) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+    rb.useGravity = useGravity;
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public GameObject(String name, PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    this.name = name;
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public GameObject(String name, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.name = name;
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public GameObject(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.transform = transform;
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public GameObject(String name, String shapeType, Transform transform) {
+    this.name = name;
+    this.transform = transform;
+    //BoxCollider2D b = collider.newBoxCollider(this);
+    //collider = collider.newBoxCollider(this);
+    collider = new Collider(this, "box");
+    println("gO, colltype: " + collider.type);
+    GameController.gameObjects.add(this);
+    /*shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+     transform.GetScale().x, transform.GetScale().y);*/
+    PShape s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    this.shapeType = shapeType;
+    switch(shapeType) {
+    case "Point":
+      s = createShape(POINT, transform.position.x, transform.position.y);
+      break;
+    case "Line":
+      s = createShape(LINE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "Triangle":
+      s = createShape(TRIANGLE, transform.position.x, transform.position.y);
+      break;
+    case "Quad":
+      s = createShape(QUAD, transform.position.x, transform.position.y);
+      break;
+    case "Rect":
+      s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "Ellipse":
+      s = createShape(ELLIPSE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "None":
+      return;
+    case "Asset":
+      return;
+    }
+    this.shape = s;
+    shape(shape);
+  }
+
+  public GameObject(String name, String shapeType, Transform transform, float lifetime) {
+    this.name = name;
+    this.transform = transform;
+    this.lifetime = lifetime;
+    //BoxCollider2D b = collider.newBoxCollider(this);
+    //collider = collider.newBoxCollider(this);
+    collider = new Collider(this, "box");
+    println("gO, colltype: " + collider.type);
+    GameController.gameObjects.add(this);
+    /*shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+     transform.GetScale().x, transform.GetScale().y);*/
+    PShape s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    this.shapeType = shapeType;
+    switch(shapeType) {
+    case "Point":
+      s = createShape(POINT, transform.position.x, transform.position.y);
+      break;
+    case "Line":
+      s = createShape(LINE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "Triangle":
+      s = createShape(TRIANGLE, transform.position.x, transform.position.y);
+      break;
+    case "Quad":
+      s = createShape(QUAD, transform.position.x, transform.position.y);
+      break;
+    case "Rect":
+      s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "Ellipse":
+      s = createShape(ELLIPSE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      break;
+    case "None":
+      return;
+    case "Asset":
+      return;
+    }
+    this.shape = s;
+    shape(shape);
+  }
+
+
+
+  public void Add(PShape shape, Transform transform) {
+    GameController.gameObjects.add(this);
+    this.shape = shape;
+    shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+      transform.GetScale().x, transform.GetScale().y);
+    //collider = collider.newBoxCollider(this);
+  }
+
+  public void AddComponent(String componentType) {
+    Component component = new Text(color(255), 10, "Unsupported Type", transform);
+    switch(componentType){
+      case "Text":
+        component = new Text(color(255), 10, "", transform);
+        break;
+      case "Player":
+        component = new Player(this);
+        break;
+    }
+
+    component.type = componentType;
+    components.add(component);
+  }
+
+  public void AddComponent(Component component) {
+    //Component component = new Player(this);
+    components.add(component);
+  }
+
+  public void AddComponent(Component component, String componentType) {
+    component.type = componentType;
+    components.add(component);
+  }
+
+  public void AddComponent() {
+    Component component = new Player(this);
+    component.type = "Player";
+    components.add(component);
+  }
+
+  /*public void addComponent(Class component) {
+   components.add(component);
+   }*/
+
+  public void Start() {
+    //Component Start
+    for (int i = 0; i < components.size(); i++) {
+      components.get(i).Start();
+    }
+    shape(shape);
+    pg = createGraphics(int(transform.scale.x), int(transform.scale.y));
+  }
+
+  public void Update() {
+    //Component Update
+    for (int i = 0; i < components.size(); i++) {
+      if(components.get(i).transform != null){
+        
+      }
+      switch(components.get(i).type){
+        case "Text":
+          Text b = (Text)this.components.get(i);
+          b.transform = this.transform;
+          b.Update();
+          break;
+      }
+
+      components.get(i).transform = transform;
+      components.get(i).Update();
+    }
+
+    collider.Collision();
+
+    if(millis() >= startTime + lifetime*1000 && lifetime > -1){
+      gameObjects.remove(this);
+      //this = null;
+    }
+
+
+    /*pg.beginDraw();
+     pg.shape(shape, transform.scale.x, transform.scale.y);
+     pg.endDraw();
+     
+     tint(255, 100);*/
+    //image(pg, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+
+    //Redraw
+    //background(#4FB6F5);
+    fill(#4FB6F5);                                                         //Clear out redundant shape
+    noStroke();
+    //rect(transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+    /*shape(shape, transform.GetPosition().x, transform.GetPosition().y,
+     transform.scale.x, transform.scale.y);*/
+
+    transform.GetPosition().x += rb.velocity.x;                        //Update Position X
+    transform.GetPosition().y += rb.velocity.y;                        //Update Position Y
+
+    fill(shapeColor);                                                       //Update Color
+    //fill(0, 0, 0, 0);
+    //rotate(radians(transform.rotation.x));                             //Update Rotation
+    if(shapeType == "Asset"){
+      
+      shape(shape, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);          //Draw shape at new Position
+    }else{
+      PShape s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+      switch(shapeType) {
+        case "Point":
+          s = createShape(POINT, transform.position.x, transform.position.y);
+          break;
+        case "Line":
+          s = createShape(LINE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          break;
+        case "Triangle":
+          s = createShape(TRIANGLE, transform.position.x, transform.position.y);
+          break;
+        case "Quad":
+          s = createShape(QUAD, transform.position.x, transform.position.y);
+          break;
+        case "Rect":
+          s = createShape(RECT, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          break;
+        case "Ellipse":
+          s = createShape(ELLIPSE, transform.position.x, transform.position.y, transform.scale.x, transform.scale.y);
+          break;
+        case "None":
+          return;
+      }
+      shape = s;
+      fill(255, 100);
+      shape(shape);
+    }
+
+
+    //rotate(radians(-transform.rotation.x));
+  }
+
+  public void KeyPress(String input) {
+    //Component KeyPress
+    for (int i = 0; i < components.size(); i++) {
+      components.get(i).KeyPress(input);
+    }
+  }
+}
